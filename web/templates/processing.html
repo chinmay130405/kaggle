@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}HOMSA - Processing{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card processing-card shadow-lg">
+                <div class="card-body p-5 text-center">
+                    <div class="processing-animation mb-4">
+                        <i class="fas fa-robot fa-4x text-primary processing-icon"></i>
+                    </div>
+                    
+                    <h2 class="mb-3">Analyzing Your Meeting</h2>
+                    <p class="text-muted mb-4" id="statusMessage">Initializing analysis...</p>
+                    
+                    <!-- Progress Bar -->
+                    <div class="progress mb-4" style="height: 25px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                             role="progressbar" 
+                             style="width: 0%" 
+                             id="progressBar">
+                            <span id="progressText">0%</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Processing Steps -->
+                    <div class="processing-steps">
+                        <div class="step" id="step1">
+                            <i class="fas fa-upload text-success"></i>
+                            <span>File uploaded</span>
+                        </div>
+                        <div class="step" id="step2">
+                            <i class="fas fa-microphone text-muted"></i>
+                            <span>Audio transcription</span>
+                        </div>
+                        <div class="step" id="step3">
+                            <i class="fas fa-brain text-muted"></i>
+                            <span>AI analysis</span>
+                        </div>
+                        <div class="step" id="step4">
+                            <i class="fas fa-magic text-muted"></i>
+                            <span>Tool execution</span>
+                        </div>
+                        <div class="step" id="step5">
+                            <i class="fas fa-check-circle text-muted"></i>
+                            <span>Complete</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Loading Animation -->
+                    <div class="spinner-border text-primary mt-4" role="status" id="loadingSpinner">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    
+                    <!-- Results Button (hidden initially) -->
+                    <div class="mt-4" id="resultsSection" style="display: none;">
+                        <a href="{{ url_for('results', session_id=session_id) }}" class="btn btn-success btn-lg">
+                            <i class="fas fa-chart-line"></i> View Results
+                        </a>
+                    </div>
+                    
+                    <!-- Error Section (hidden initially) -->
+                    <div class="alert alert-danger mt-4" role="alert" id="errorSection" style="display: none;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span id="errorMessage"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Info Card -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5><i class="fas fa-info-circle text-info"></i> What's happening?</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li><i class="fas fa-microphone text-primary"></i> Converting speech to text with speaker identification</li>
+                        <li><i class="fas fa-brain text-primary"></i> Extracting action items, decisions, and blockers using AI</li>
+                        <li><i class="fas fa-search text-primary"></i> Checking for conflicts with past decisions</li>
+                        <li><i class="fas fa-tools text-primary"></i> Creating tasks and scheduling follow-ups automatically</li>
+                        <li><i class="fas fa-file-alt text-primary"></i> Generating comprehensive meeting summary</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const sessionId = '{{ session_id }}';
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const statusMessage = document.getElementById('statusMessage');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const resultsSection = document.getElementById('resultsSection');
+    const errorSection = document.getElementById('errorSection');
+    const errorMessage = document.getElementById('errorMessage');
+
+    let checkInterval;
+
+    function updateStep(stepNumber, status = 'active') {
+        const step = document.getElementById(`step${stepNumber}`);
+        const icon = step.querySelector('i');
+        
+        if (status === 'active') {
+            icon.className = 'fas fa-spinner fa-spin text-primary';
+        } else if (status === 'completed') {
+            icon.className = 'fas fa-check-circle text-success';
+        }
+    }
+
+    function updateProgress(progress, message, status) {
+        // Update progress bar
+        progressBar.style.width = progress + '%';
+        progressText.textContent = progress + '%';
+        
+        // Update status message
+        statusMessage.textContent = message;
+        
+        // Update steps based on progress
+        if (progress >= 25) updateStep(2, progress >= 50 ? 'completed' : 'active');
+        if (progress >= 50) updateStep(3, progress >= 75 ? 'completed' : 'active');
+        if (progress >= 75) updateStep(4, progress >= 100 ? 'completed' : 'active');
+        if (progress >= 100) {
+            updateStep(5, 'completed');
+            
+            if (status === 'completed') {
+                loadingSpinner.style.display = 'none';
+                resultsSection.style.display = 'block';
+                progressBar.classList.remove('progress-bar-animated');
+                progressBar.classList.add('bg-success');
+            }
+        }
+    }
+
+    function checkStatus() {
+        fetch(`/api/status/${sessionId}`)
+            .then(response => response.json())
+            .then(data => {
+                const { status, message, progress } = data;
+                
+                updateProgress(progress || 0, message, status);
+                
+                if (status === 'completed') {
+                    clearInterval(checkInterval);
+                    setTimeout(() => {
+                        window.location.href = `/results/${sessionId}`;
+                    }, 2000);
+                } else if (status === 'error') {
+                    clearInterval(checkInterval);
+                    loadingSpinner.style.display = 'none';
+                    errorMessage.textContent = message;
+                    errorSection.style.display = 'block';
+                    progressBar.classList.remove('progress-bar-animated');
+                    progressBar.classList.add('bg-danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error checking status:', error);
+            });
+    }
+
+    // Start checking status
+    checkInterval = setInterval(checkStatus, 1000);
+    
+    // Initial check
+    checkStatus();
+    
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', function() {
+        if (checkInterval) {
+            clearInterval(checkInterval);
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,429 @@
+{% extends "base.html" %}
+
+{% block title %}HOMSA - Meeting Analysis Results{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <h1 class="display-6">
+                <i class="fas fa-chart-line text-primary"></i>
+                Meeting Analysis Results
+            </h1>
+            <p class="text-muted">
+                Meeting ID: <strong>{{ meeting_result.metadata.meeting_id }}</strong>
+                {% if not is_demo %}
+                • Session: <strong>{{ session_id[:8] }}</strong>
+                {% endif %}
+                • Analyzed: <strong>{{ timestamp[:19] | replace('T', ' ') }}</strong>
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            {% if not is_demo %}
+            <div class="btn-group" role="group">
+                <a href="{{ url_for('download_results', session_id=session_id, format='json') }}" 
+                   class="btn btn-outline-primary">
+                    <i class="fas fa-download"></i> JSON
+                </a>
+                <a href="{{ url_for('download_results', session_id=session_id, format='markdown') }}" 
+                   class="btn btn-outline-primary">
+                    <i class="fas fa-download"></i> Markdown
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card summary-card text-center">
+                <div class="card-body">
+                    <div class="summary-icon action-items">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <h3 class="card-title">{{ meeting_result.action_items | length }}</h3>
+                    <p class="card-text text-muted">Action Items</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card summary-card text-center">
+                <div class="card-body">
+                    <div class="summary-icon decisions">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3 class="card-title">{{ meeting_result.decisions | length }}</h3>
+
+            {% if external_references %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-external-link-alt text-primary"></i> External References</h5>
+                    <ul class="list-unstyled mb-0">
+                        {% for ref in external_references %}
+                        <li class="tool-result">
+                            <a href="{{ ref.link }}" target="_blank" rel="noopener">{{ ref.title }}</a>
+                            <div class="text-muted small">{{ ref.snippet }}</div>
+                            <div class="text-muted small">{{ ref.displayLink }}</div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+                    <p class="card-text text-muted">Decisions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card summary-card text-center">
+                <div class="card-body">
+                    <div class="summary-icon blockers">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3 class="card-title">{{ meeting_result.blockers | length }}</h3>
+                    <p class="card-text text-muted">Blockers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card summary-card text-center">
+                <div class="card-body">
+                    <div class="summary-icon conflicts">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <h3 class="card-title">{{ meeting_result.conflicts | length }}</h3>
+                    <p class="card-text text-muted">Conflicts</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Left Column -->
+        <div class="col-lg-8">
+            <!-- Action Items -->
+            {% if meeting_result.action_items %}
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tasks"></i>
+                        Action Items ({{ meeting_result.action_items | length }})
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% for item in meeting_result.action_items %}
+                    <div class="action-item border-bottom">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h6 class="mb-1">
+                                    <span class="priority-badge priority-{{ item.priority }}">
+                                        {% if item.priority == 'critical' %}🚨
+                                        {% elif item.priority == 'high' %}🔴
+                                        {% elif item.priority == 'medium' %}🟡
+                                        {% else %}🟢{% endif %}
+                                    </span>
+                                    {{ item.title }}
+                                </h6>
+                                <p class="text-muted mb-1 small">{{ item.description }}</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-user"></i> {{ item.owner_name or item.owner_id }}
+                                    {% if item.due_date %}
+                                    <i class="fas fa-calendar ms-2"></i> Due: {{ item.due_date }}
+                                    {% endif %}
+                                </small>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <div class="confidence-score">
+                                    <small class="text-muted">Confidence</small>
+                                    <div class="progress progress-sm">
+                                        <div class="progress-bar bg-info" 
+                                             style="width: {{ ((item.confidence_score or 0) * 100) | round(0, 'floor') }}%">
+                                        </div>
+                                    </div>
+                                    <small>{{ "%.0f" | format(item.confidence_score * 100) }}%</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Decisions -->
+            {% if meeting_result.decisions %}
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb"></i>
+                        Decisions Made ({{ meeting_result.decisions | length }})
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% for decision in meeting_result.decisions %}
+                    <div class="decision-item border-bottom">
+                        <h6 class="mb-1">✅ {{ decision.title }}</h6>
+                        <p class="text-muted mb-2">{{ decision.description }}</p>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted">
+                                    <i class="fas fa-user-tie"></i> By: {{ decision.decision_maker }}
+                                </small>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <small class="text-muted">
+                                    Confidence: {{ "%.0f" | format(decision.confidence_score * 100) }}%
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Blockers -->
+            {% if meeting_result.blockers %}
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Blockers Identified ({{ meeting_result.blockers | length }})
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% for blocker in meeting_result.blockers %}
+                    <div class="blocker-item border-bottom">
+                        <h6 class="mb-1">
+                            <span class="severity-badge severity-{{ blocker.severity }}">
+                                {% if blocker.severity == 'critical' %}🚨
+                                {% elif blocker.severity == 'high' %}🔴
+                                {% elif blocker.severity == 'medium' %}🟡
+                                {% else %}🟢{% endif %}
+                            </span>
+                            {{ blocker.title }}
+                        </h6>
+                        <p class="text-muted mb-2">{{ blocker.description }}</p>
+                        <small class="text-muted">
+                            <i class="fas fa-link"></i> Blocking: {{ blocker.blocking_what | join(', ') }}
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Conflicts -->
+            {% if meeting_result.conflicts %}
+            <div class="card mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-circle"></i>
+                        Conflicts Detected ({{ meeting_result.conflicts | length }})
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% for conflict in meeting_result.conflicts %}
+                    <div class="conflict-item border-bottom">
+                        <h6 class="mb-1">⚠️ {{ conflict.conflict_description }}</h6>
+                        <div class="row">
+                            <div class="col-md-8">
+                                <small class="text-muted">
+                                    Severity: {{ conflict.severity.title() }}
+                                </small>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <small class="text-muted">
+                                    Similarity: {{ "%.0f" | format(conflict.semantic_similarity * 100) }}%
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-4">
+            <!-- Meeting Info -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-info-circle"></i> Meeting Details</h6>
+                </div>
+                <div class="card-body">
+                    <div class="meeting-info">
+                        <div class="info-item">
+                            <strong>Date:</strong>
+                            <span>{{ meeting_result.metadata.date[:19] | replace('T', ' ') }}</span>
+                        </div>
+                        {% if meeting_result.metadata.duration_minutes %}
+                        <div class="info-item">
+                            <strong>Duration:</strong>
+                            <span>{{ meeting_result.metadata.duration_minutes }} minutes</span>
+                        </div>
+                        {% endif %}
+                        <div class="info-item">
+                            <strong>Participants:</strong>
+                            <span>{{ meeting_result.metadata.participants | length }}</span>
+                        </div>
+                        {% if meeting_result.metadata.meeting_type %}
+                        <div class="info-item">
+                            <strong>Type:</strong>
+                            <span>{{ meeting_result.metadata.meeting_type | title }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Topics -->
+            {% if meeting_result.key_topics %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-hashtag"></i> Key Topics</h6>
+                </div>
+                <div class="card-body">
+                    <div class="topic-tags">
+                        {% for topic in meeting_result.key_topics %}
+                        <span class="badge bg-info me-1 mb-1">{{ topic }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Tool Execution Results -->
+            {% if meeting_result.processing_metadata.tool_results %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-tools"></i> Automated Actions</h6>
+                </div>
+                <div class="card-body">
+                    {% set successful_tools = meeting_result.processing_metadata.tool_results | selectattr('status', 'equalto', 'success') | list %}
+                    <div class="text-center mb-3">
+                        <div class="progress">
+                                <div class="progress-bar bg-success" 
+                                     style="width: {{ ((successful_tools | length * 100) // (meeting_result.processing_metadata.tool_results | length or 1)) }}%">
+                            </div>
+                        </div>
+                        <small class="text-muted mt-1">
+                            {{ successful_tools | length }}/{{ meeting_result.processing_metadata.tool_results | length }} tools executed successfully
+                        </small>
+                    </div>
+                    
+                    {% for tool in meeting_result.processing_metadata.tool_results %}
+                    <div class="tool-result d-flex justify-content-between align-items-center mb-2">
+                        <span class="tool-name">
+                            {% if tool.status == 'success' %}✅{% else %}❌{% endif %}
+                            {% if 'task_manager' in tool.tool_name %}
+                                <i class="fas fa-tasks"></i> Task Created
+                            {% elif 'calendar' in tool.tool_name %}
+                                <i class="fas fa-calendar"></i> Meeting Scheduled
+                            {% elif 'slack' in tool.tool_name %}
+                                <i class="fas fa-comments"></i> Summary Sent
+                            {% else %}
+                                <i class="fas fa-cog"></i> {{ tool.tool_name | title }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Processing Stats -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-chart-bar"></i> Processing Stats</h6>
+                </div>
+                <div class="card-body">
+                    <div class="stats">
+                        <div class="stat-item">
+                            <strong>Processing Time:</strong>
+                            <span>{{ "%.2f" | format(meeting_result.processing_metadata.processing_time_seconds or 0) }}s</span>
+                        </div>
+                        <div class="stat-item">
+                            <strong>Agent Version:</strong>
+                            <span>{{ meeting_result.processing_metadata.agent_version or 'v1.0.0' }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <strong>Transcript Length:</strong>
+                            <span>{{ meeting_result.raw_transcript | length | filesizeformat }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Markdown Summary Section (Collapsible) -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <button class="btn btn-link text-decoration-none p-0" 
+                                type="button" 
+                                data-bs-toggle="collapse" 
+                                data-bs-target="#markdownSummary">
+                            <i class="fas fa-file-alt"></i> Formatted Summary
+                            <i class="fas fa-chevron-down ms-2"></i>
+                        </button>
+                    </h5>
+                </div>
+                <div class="collapse" id="markdownSummary">
+                    <div class="card-body">
+                        <pre class="markdown-content">{{ markdown_summary }}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{{ url_for('index') }}" class="btn btn-outline-primary me-2">
+                <i class="fas fa-upload"></i> Analyze Another Meeting
+            </a>
+            <a href="{{ url_for('demo') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-play-circle"></i> View Demo
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add animation to summary cards
+    const summaryCards = document.querySelectorAll('.summary-card');
+    summaryCards.forEach((card, index) => {
+        setTimeout(() => {
+            card.style.transform = 'translateY(0)';
+            card.style.opacity = '1';
+        }, index * 100);
+    });
+
+    // Add smooth scrolling for anchor links
+    const scrollLinks = document.querySelectorAll('a[href^="#"]');
+    scrollLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth'
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

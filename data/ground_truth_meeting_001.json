@@ -1,0 +1,63 @@
+{
+  "meeting_id": "test_meeting_001",
+  "transcript": "Good morning everyone. Let's start with our sprint planning meeting. I want to go through our current backlog and assign tasks for the next two weeks. Mike, can you give us an update on the API integration you've been working on? Sure thing, Sarah. I completed the user authentication endpoints and the data validation layer. However, I'm currently blocked on the database migration. We need approval for the schema changes before I can proceed. The current deadline is Friday, but without the schema approval, I might need to push it to next week. That's concerning since this is blocking our entire release. Alex, what's your status on the frontend components? I've been waiting for Mike's API to be complete, but I can start working on the mockups and basic UI structure. Should I proceed with that, or do you want me to focus on something else first? Yes, please start with the mockups. We need to keep moving forward. Mike, I'll review the schema changes today and get back to you by 3 PM. This is high priority since it's blocking our release. Also, I noticed we have a conflict with our previous decision about using AWS. Last month we decided to stick with AWS for all cloud infrastructure, but in yesterday's email thread, I saw mentions of potentially moving to GCP for the ML components. We need to resolve this before making any infrastructure decisions.",
+  
+  "action_items": [
+    {
+      "title": "Review schema changes for database migration",
+      "description": "Review and approve the database schema changes needed for the migration",
+      "owner_name": "Sarah",
+      "owner_id": "sarah.johnson@company.com",
+      "priority": "high",
+      "due_date": "2024-12-01"
+    },
+    {
+      "title": "Create mockups and basic UI structure", 
+      "description": "Start working on the mockups and basic UI structure for frontend components",
+      "owner_name": "Alex",
+      "owner_id": "alex.rivera@company.com",
+      "priority": "medium",
+      "due_date": null
+    },
+    {
+      "title": "Complete database migration",
+      "description": "Complete the database migration once schema changes are approved",
+      "owner_name": "Mike",
+      "owner_id": "mike.chen@company.com", 
+      "priority": "high",
+      "due_date": "2024-12-06"
+    }
+  ],
+  
+  "decisions": [
+    {
+      "title": "Proceed with mockups while waiting for API",
+      "description": "Alex should proceed with creating mockups while waiting for Mike's API to be completed",
+      "decision_maker": "Sarah"
+    }
+  ],
+  
+  "blockers": [
+    {
+      "title": "Database migration blocked by schema approval",
+      "description": "Database migration is blocked waiting for schema change approval",
+      "severity": "high",
+      "blocking_what": ["API integration", "release"]
+    }
+  ],
+  
+  "conflicts": [
+    {
+      "description": "Conflict between AWS decision and GCP consideration for ML components",
+      "past_decision_text": "stick with AWS for all cloud infrastructure", 
+      "current_decision_text": "potentially moving to GCP for the ML components",
+      "severity": "medium"
+    }
+  ],
+  
+  "speaker_mappings": {
+    "sarah": "sarah.johnson@company.com",
+    "mike": "mike.chen@company.com", 
+    "alex": "alex.rivera@company.com"
+  }
+}

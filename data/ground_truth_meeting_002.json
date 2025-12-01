@@ -1,0 +1,52 @@
+{
+  "meeting_id": "test_meeting_002", 
+  "transcript": "Welcome to our quarterly planning session. Today we need to finalize our roadmap for Q1 and address some critical decisions that have been pending. First item on our agenda is the technology stack decision. We've been evaluating different options for our new microservices architecture. I've been researching this extensively. Based on our requirements for scalability and performance, I recommend we go with Node.js and Express for our backend services. The ecosystem is mature and our team already has good experience with JavaScript. That makes sense from a development perspective. However, I'm concerned about the long-term maintenance and performance characteristics. Have we considered Python with FastAPI? It might give us better performance for our data-intensive operations. Both are valid options. Let's make a decision today - we need to start development next week. Sarah, what's your take on this? I think we should go with Node.js for consistency with our existing frontend stack. However, this contradicts our previous decision to standardize on Python for all backend services. Given our current timeline pressure and team expertise, I propose we temporarily proceed with Node.js for this project, but we should schedule a broader architectural review to resolve this policy conflict. Agreed. Mike, can you own the Node.js setup and initial service structure? Absolutely. I'll have the basic framework ready by Friday.",
+  
+  "action_items": [
+    {
+      "title": "Setup Node.js framework and initial service structure",
+      "description": "Own the Node.js setup and create initial service structure for the new microservices",
+      "owner_name": "Mike",
+      "owner_id": "mike.chen@company.com",
+      "priority": "high", 
+      "due_date": "2024-12-06"
+    },
+    {
+      "title": "Schedule architectural review meeting",
+      "description": "Schedule a broader architectural review to resolve policy conflicts about technology standardization",
+      "owner_name": "Sarah", 
+      "owner_id": "sarah.johnson@company.com",
+      "priority": "medium",
+      "due_date": null
+    }
+  ],
+  
+  "decisions": [
+    {
+      "title": "Use Node.js for microservices backend",
+      "description": "Decision to proceed with Node.js and Express for the new microservices architecture", 
+      "decision_maker": "team"
+    },
+    {
+      "title": "Temporary exception to Python standardization policy",
+      "description": "Temporarily proceed with Node.js despite previous decision to standardize on Python for all backend services",
+      "decision_maker": "Sarah"
+    }
+  ],
+  
+  "blockers": [],
+  
+  "conflicts": [
+    {
+      "description": "Technology stack decision conflicts with previous Python standardization policy",
+      "past_decision_text": "standardize on Python for all backend services",
+      "current_decision_text": "go with Node.js for consistency with frontend stack", 
+      "severity": "high"
+    }
+  ],
+  
+  "speaker_mappings": {
+    "sarah": "sarah.johnson@company.com",
+    "mike": "mike.chen@company.com"
+  }
+}

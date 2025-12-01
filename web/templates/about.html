@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}HOMSA - About{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <i class="fas fa-robot fa-4x text-primary mb-3"></i>
+                <h1 class="display-5">About HOMSA</h1>
+                <p class="lead text-muted">HyperOptimizedMeetingSynthesisAgent</p>
+            </div>
+
+            <!-- Description -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3>What is HOMSA?</h3>
+                    <p>
+                        HOMSA (HyperOptimizedMeetingSynthesisAgent) is a sophisticated AI-powered meeting analysis system 
+                        that automatically extracts actionable insights from meeting recordings. It transforms unstructured 
+                        audio into structured, actionable data that helps teams stay organized and productive.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Features -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3><i class="fas fa-star text-warning"></i> Key Features</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> <strong>Audio Transcription</strong> - Convert speech to text with speaker diarization</li>
+                                <li><i class="fas fa-check text-success"></i> <strong>Action Item Extraction</strong> - Automatically find tasks with owners and due dates</li>
+                                <li><i class="fas fa-check text-success"></i> <strong>Decision Tracking</strong> - Capture important decisions and their rationale</li>
+                                <li><i class="fas fa-check text-success"></i> <strong>Blocker Identification</strong> - Detect dependencies and bottlenecks</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> <strong>Conflict Detection</strong> - Check against past decisions using AI</li>
+                                <li><i class="fas fa-check text-success"></i> <strong>Tool Integration</strong> - Automatically create tasks and schedule meetings</li>
+                                <li><i class="fas fa-check text-success"></i> <strong>Smart Summaries</strong> - Generate comprehensive meeting reports</li>
+                                <li><i class="fas fa-check text-success"></i> <strong>Quality Metrics</strong> - Confidence scores for all extractions</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technology -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3><i class="fas fa-cogs text-info"></i> Technology Stack</h3>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>AI Models</h6>
+                            <ul class="small text-muted">
+                                <li>Gemini-3-Pro (Core reasoning)</li>
+                                <li>Gemini-3-Flash (Conflict detection)</li>
+                                <li>Cloud Speech-to-Text V2</li>
+                                <li>Vertex AI Vector Search</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Framework</h6>
+                            <ul class="small text-muted">
+                                <li>Python 3.8+</li>
+                                <li>Flask Web Framework</li>
+                                <li>Pydantic Data Validation</li>
+                                <li>Model Context Protocol (MCP)</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Integrations</h6>
+                            <ul class="small text-muted">
+                                <li>Google Cloud Platform</li>
+                                <li>Jira/Asana (Task Management)</li>
+                                <li>Slack/Teams (Communication)</li>
+                                <li>Google Calendar (Scheduling)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Status -->
+            {% if agent_status %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3><i class="fas fa-heartbeat text-danger"></i> System Status</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="status-item">
+                                <strong>Agent Version:</strong>
+                                <span class="badge bg-info">{{ agent_status.version or 'v1.0.0' }}</span>
+                            </div>
+                            <div class="status-item">
+                                <strong>Mode:</strong>
+                                {% if agent_status.mock_mode %}
+                                <span class="badge bg-warning">Mock Mode</span>
+                                {% else %}
+                                <span class="badge bg-success">Production</span>
+                                {% endif %}
+                            </div>
+                            <div class="status-item">
+                                <strong>Audio Formats:</strong>
+                                <span class="text-muted">{{ agent_status.supported_audio_formats | length }} formats supported</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            {% if agent_status.tool_stats %}
+                            <div class="status-item">
+                                <strong>Tasks Created:</strong>
+                                <span class="badge bg-primary">{{ agent_status.tool_stats.tasks_created or 0 }}</span>
+                            </div>
+                            <div class="status-item">
+                                <strong>Meetings Scheduled:</strong>
+                                <span class="badge bg-primary">{{ agent_status.tool_stats.meetings_scheduled or 0 }}</span>
+                            </div>
+                            <div class="status-item">
+                                <strong>Summaries Sent:</strong>
+                                <span class="badge bg-primary">{{ agent_status.tool_stats.messages_sent or 0 }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Evaluation Metrics -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3><i class="fas fa-chart-line text-success"></i> Performance Targets</h3>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="metric-card">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>Task Tool Call Precision</span>
+                                    <strong>98%</strong>
+                                </div>
+                                <div class="progress mt-2">
+                                    <div class="progress-bar bg-success" style="width: 98%"></div>
+                                </div>
+                                <small class="text-muted">Accuracy of task creation for real action items</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="metric-card">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>Dependency Resolution Hit Rate</span>
+                                    <strong>95%</strong>
+                                </div>
+                                <div class="progress mt-2">
+                                    <div class="progress-bar bg-info" style="width: 95%"></div>
+                                </div>
+                                <small class="text-muted">Success rate for detecting and addressing blockers</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="metric-card">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>Conflict Detection F1 Score</span>
+                                    <strong>90%</strong>
+                                </div>
+                                <div class="progress mt-2">
+                                    <div class="progress-bar bg-warning" style="width: 90%"></div>
+                                </div>
+                                <small class="text-muted">Accuracy of identifying decision conflicts</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="metric-card">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>Owner ID Canonicalization</span>
+                                    <strong>100%</strong>
+                                </div>
+                                <div class="progress mt-2">
+                                    <div class="progress-bar bg-success" style="width: 100%"></div>
+                                </div>
+                                <small class="text-muted">Correct mapping of speaker names to IDs</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Usage Instructions -->
+            <div class="card">
+                <div class="card-body">
+                    <h3><i class="fas fa-question-circle text-primary"></i> How to Use</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="step-item">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h6>Upload Audio</h6>
+                                    <p class="text-muted small">Upload your meeting recording in MP3, WAV, or other supported formats</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h6>AI Processing</h6>
+                                    <p class="text-muted small">HOMSA analyzes the audio and extracts structured data</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="step-item">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h6>Review Results</h6>
+                                    <p class="text-muted small">View action items, decisions, and blockers in an organized format</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h6>Export & Act</h6>
+                                    <p class="text-muted small">Download summaries and let automated tools create tasks</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center mt-5">
+                <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg me-3">
+                    <i class="fas fa-upload"></i> Upload Meeting
+                </a>
+                <a href="{{ url_for('demo') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-play-circle"></i> Try Demo
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate progress bars
+    const progressBars = document.querySelectorAll('.progress-bar');
+    progressBars.forEach(bar => {
+        const width = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => {
+            bar.style.width = width;
+        }, 500);
+    });
+});
+</script>
+{% endblock %}

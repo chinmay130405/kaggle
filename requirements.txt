@@ -1,0 +1,53 @@
+# HOMSA Agent Requirements
+# Core dependencies for HyperOptimizedMeetingSynthesisAgent
+
+# Core framework
+pydantic>=2.5.0
+typing-extensions>=4.8.0
+
+# Audio processing - Multiple backends for flexibility
+SpeechRecognition>=3.10.0
+pydub>=0.25.1
+mutagen>=1.47.0  # MP3 metadata extraction
+librosa>=0.11.0  # Audio loading for Whisper
+soundfile>=0.13.0  # Audio file I/O
+
+# OpenAI Whisper - FREE unlimited transcription
+transformers>=4.57.0
+accelerate>=0.26.0
+
+# Google Cloud (for production - optional)
+google-cloud-speech>=2.22.0
+google-cloud-translate>=3.12.0
+google-api-core>=2.15.0
+
+# Vector search and embeddings (for production)
+# google-cloud-aiplatform>=1.38.0
+# sentence-transformers>=2.2.2
+
+# Web interface
+flask>=3.0.0
+bootstrap-flask>=1.8.0
+
+# Utilities
+python-dateutil>=2.8.2
+python-dotenv>=1.0.0
+requests>=2.31.0
+
+# Development and testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+pytest-mock>=3.12.0
+black>=23.0.0
+flake8>=6.0.0
+mypy>=1.7.0
+
+# Optional audio format support
+ffmpeg-python>=0.2.0
+
+# Alternative web server (for API endpoint)
+fastapi>=0.104.0
+uvicorn>=0.24.0
+
+# Logging and monitoring
+structlog>=23.2.0
